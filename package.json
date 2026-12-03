@@ -1,0 +1,75 @@
+{
+  "name": "@wident/n8n-nodes-rust-guard",
+  "version": "0.1.0",
+  "description": "n8n nodes that verify webhook signatures and EdDSA tokens, sanitise prompts bound for a local model, and call a self-hosted Rust Guard service.",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "hmac",
+    "ed25519",
+    "jwt",
+    "pii",
+    "prompt-injection",
+    "llm"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/widentonline/n8n-nodes-rust-guard",
+  "author": {
+    "name": "WebDirect",
+    "email": "office@webdirect.dev",
+    "url": "https://webdirect.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/widentonline/n8n-nodes-rust-guard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/widentonline/n8n-nodes-rust-guard/issues"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "main": "index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc && node scripts/copy-icons.mjs",
+    "dev": "tsc --watch",
+    "format": "prettier --write \"{src,nodes,credentials,test,scripts}/**/*.{ts,mjs}\"",
+    "format:check": "prettier --check \"{src,nodes,credentials,test,scripts}/**/*.{ts,mjs}\"",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run format:check && npm run lint && npm run test && npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/RustGuardHmacSecret.credentials.js",
+      "dist/credentials/RustGuardPublicKey.credentials.js",
+      "dist/credentials/RustGuardApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/RustGuardVerify/RustGuardVerify.node.js",
+      "dist/nodes/RustGuardSanitise/RustGuardSanitise.node.js",
+      "dist/nodes/RustGuardApi/RustGuardApi.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": ">=1.80.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-n8n-nodes-base": "^2.0.0",
+    "jsonc-eslint-parser": "^3.3.2",
+    "n8n-workflow": "^3.4.1",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
