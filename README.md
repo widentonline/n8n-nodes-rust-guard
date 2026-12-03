@@ -107,6 +107,20 @@ committed.
 It calls the base URL in that credential and nothing else. No hosted endpoint,
 no default host, no telemetry.
 
+### Without n8n
+
+The nodes are thin adapters: they read parameters, call the logic, and write the
+result onto an item. Everything that decides a verdict is in `src` and is the
+package's entry point, so a service that wants the same answers in its own code
+imports it and never loads `n8n-workflow`:
+
+```ts
+import { Guard, verifyHmac, PRESETS } from '@wident/n8n-nodes-rust-guard';
+
+const guard = new Guard({ groups: ['cloud_credential', 'injection'] });
+const { text, injection } = guard.sanitise(prompt);
+```
+
 ## What they do not do
 
 - **There is no hosted Wident Security API.** An earlier draft of this README
@@ -300,8 +314,11 @@ field this node has never heard of reaches the inference server untouched.
 
 ```sh
 npm install
-npm run check     # format, lint, test, build
+npm run check     # format, lint, build, test
 ```
+
+The build comes before the tests because one of them reads `dist` the way n8n's
+loader does, and a fresh clone has none.
 
 `npm run lint` runs `eslint-plugin-n8n-nodes-base`, which is the only lint that
 knows what a node description should look like. Four of its credential rules
@@ -312,7 +329,7 @@ are not that.
 ## Tests
 
 ```sh
-npm test          # 125 tests
+npm test          # 128 tests
 ```
 
 They are arranged so that almost nothing needs n8n to run:

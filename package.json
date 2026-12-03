@@ -29,7 +29,7 @@
   "engines": {
     "node": ">=20.19"
   },
-  "main": "index.js",
+  "main": "dist/src/index.js",
   "files": [
     "dist"
   ],
@@ -42,7 +42,7 @@
     "lint:fix": "eslint --fix",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run format:check && npm run lint && npm run test && npm run build",
+    "check": "npm run format:check && npm run lint && npm run build && npm run test",
     "prepublishOnly": "npm run check"
   },
   "n8n": {
@@ -71,5 +71,9 @@
     "prettier": "^3.10.2",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "types": "dist/src/index.d.ts",
+  "publishConfig": {
+    "access": "public"
   }
 }

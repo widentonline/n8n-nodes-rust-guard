@@ -8,10 +8,13 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(import.meta.url);
 
 interface Manifest {
+	readonly main: string;
+	readonly types: string;
 	readonly files: string[];
 	readonly n8n: { n8nNodesApiVersion: number; nodes: string[]; credentials: string[] };
 	readonly peerDependencies: Record<string, string>;
 	readonly keywords: string[];
+	readonly publishConfig?: { access?: string };
 }
 
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as Manifest;
@@ -28,6 +31,35 @@ describe('as n8n loads it', () => {
 		if (!existsSync(join(root, 'dist'))) {
 			throw new Error('run `npm run build` before this test: it reads dist, as n8n does');
 		}
+	});
+
+	it('has an entry point that exists and loads without n8n-workflow', () => {
+		// A `main` pointing at a file that is not there is broken for anything
+		// that requires the package rather than loading it as an n8n extension.
+		expect(existsSync(join(root, manifest.main))).toBe(true);
+		expect(existsSync(join(root, manifest.types))).toBe(true);
+
+		const loaded = require(join(root, manifest.main)) as Record<string, unknown>;
+
+		for (const name of ['Guard', 'verifyHmac', 'verifyEd25519', 'verifyJwt', 'PRESETS', 'luhn']) {
+			expect(typeof loaded[name], name).not.toBe('undefined');
+		}
+
+		// n8n supplies `n8n-workflow` itself, so a consumer of the library must
+		// not need it; nothing reachable from here may pull it in.
+		expect(Object.keys(require.cache).some((path) => path.includes('n8n-workflow'))).toBe(false);
+	});
+
+	it('ships no source map pointing at sources it does not ship', () => {
+		for (const path of [...manifest.n8n.nodes, manifest.main]) {
+			expect(existsSync(join(root, `${path}.map`)), `${path}.map`).toBe(false);
+		}
+	});
+
+	it('publishes a scoped package as public', () => {
+		// A scoped package defaults to restricted, and publishing restricted
+		// needs a paid plan, so the publish would fail rather than go private.
+		expect(manifest.publishConfig?.access).toBe('public');
 	});
 
 	it('is discoverable as a community node package', () => {
