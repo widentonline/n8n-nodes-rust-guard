@@ -115,7 +115,7 @@ package's entry point, so a service that wants the same answers in its own code
 imports it and never loads `n8n-workflow`:
 
 ```ts
-import { Guard, verifyHmac, PRESETS } from '@wident/n8n-nodes-rust-guard';
+import { Guard, verifyHmac, PRESETS } from '@widentonline/n8n-nodes-rust-guard';
 
 const guard = new Guard({ groups: ['cloud_credential', 'injection'] });
 const { text, injection } = guard.sanitise(prompt);
@@ -125,7 +125,6 @@ const { text, injection } = guard.sanitise(prompt);
 
 - **There is no hosted Wident Security API.** An earlier draft of this README
   described one; the third node calls a guard you run yourself instead.
-- **Not published to npm.** The install below builds from the repository.
 - **EdDSA tokens only.** No RS256, ES256 or HS256. The algorithm is fixed by
   the node and never read from the token, which is the algorithm-confusion bug
   — a token arriving as `HS256` would otherwise verify with the public key as
@@ -156,31 +155,35 @@ const { text, injection } = guard.sanitise(prompt);
 
 ## Install
 
-Not on npm. Build it and install the folder:
+Published as `@widentonline/n8n-nodes-rust-guard`. The scope is the GitHub
+organisation, not a `@wident` one.
+
+From the n8n UI, on a self-hosted instance: **Settings -> Community nodes ->
+Install**, and enter the package name:
+
+```
+@widentonline/n8n-nodes-rust-guard
+```
+
+Or from npm, into the custom extensions directory:
+
+```sh
+mkdir -p ~/.n8n/custom
+npm --prefix ~/.n8n/custom install @widentonline/n8n-nodes-rust-guard
+```
+
+Or from source, which is what you want if you are changing it:
 
 ```sh
 git clone https://github.com/widentonline/n8n-nodes-rust-guard
 cd n8n-nodes-rust-guard
 npm install
 npm run build
-```
-
-Then point n8n at it. Either install the folder into the n8n custom extensions
-directory:
-
-```sh
-mkdir -p ~/.n8n/custom
-npm --prefix ~/.n8n/custom install /absolute/path/to/n8n-nodes-rust-guard
-```
-
-or, while developing, link it and restart n8n:
-
-```sh
 npm link
-npm --prefix ~/.n8n/custom link @wident/n8n-nodes-rust-guard
+npm --prefix ~/.n8n/custom link @widentonline/n8n-nodes-rust-guard
 ```
 
-Restart n8n either way; community nodes are read at startup.
+Restart n8n in every case; community nodes are read at startup.
 
 ## Use
 

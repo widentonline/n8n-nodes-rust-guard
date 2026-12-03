@@ -1,5 +1,5 @@
 {
-  "name": "@wident/n8n-nodes-rust-guard",
+  "name": "@widentonline/n8n-nodes-rust-guard",
   "version": "0.1.0",
   "description": "n8n nodes that verify webhook signatures and EdDSA tokens, sanitise prompts bound for a local model, and call a self-hosted Rust Guard service.",
   "keywords": [
